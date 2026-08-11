@@ -28,7 +28,6 @@
       align-items: center; justify-content: center;
       pointer-events: none;
     }
-    /* ★緑の枠を広げました */
     #scan-frame {
       width: 60vw; max-width: 350px; 
       aspect-ratio: 1; /* 正方形 */
@@ -66,7 +65,7 @@
       background: rgba(0,0,0,0.6); padding: 8px 18px; border-radius: 20px;
     }
 
-    /* ★カメラ切り替えUI */
+    /* カメラ切り替えUI */
     #camera-controls {
       position: absolute; top: 12px; left: 12px;
       z-index: 50;
@@ -141,12 +140,10 @@
         videoDevices.forEach((device, index) => {
           let option = document.createElement('option');
           option.value = device.deviceId;
-          // ラベルが空の場合は「カメラ 1」などに置き換え
           option.text = device.label || 'カメラ ' + (index + 1);
           select.appendChild(option);
         });
 
-        // 背面カメラ（environment）っぽいものを初期選択するよう試みる
         let defaultCam = videoDevices.find(d => d.label.toLowerCase().includes('back') || d.label.toLowerCase().includes('背面'));
         if (defaultCam) select.value = defaultCam.deviceId;
 
@@ -201,16 +198,23 @@
         ctx.drawImage(v, 0, 0, c.width, c.height);
         let img  = ctx.getImageData(0, 0, c.width, c.height);
         
-        // ※ jsQRは画像全体（canvas全体）をスキャンしています
         let code = jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" });
         if (code) {
           let num = code.data.trim();
-          if (/^\d{4}$/.test(num)) {
+          
+          // ▼ 修正：1桁〜4桁の数字を許容する
+          if (/^\d{1,4}$/.test(num)) {
+            // ▼ 追加：4桁になるように先頭を0で埋める
+            num = String(num).padStart(4, '0');
+            
             scanning = false;
             let flash = document.getElementById('found-flash');
+            
+            // 画面上にも0埋めされた状態でピカッと表示される
             flash.innerText = num;
             flash.style.display = 'block';
             
+            // 親画面へ0埋め済みの4桁を送信
             window.parent.postMessage({ type: 'QR_SCANNED', num: num }, '*');
 
             setTimeout(function() {
