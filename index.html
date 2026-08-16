@@ -325,7 +325,9 @@
     window.addEventListener('message', function(e) {
       if (!e.data || e.data.type !== 'QR_SCANNED') return;
       let num = String(e.data.num).trim();
-      if (!/^\d{4}$/.test(num)) return;
+      
+      // ★ 修正箇所: 1〜4桁の数字を許可する
+      if (!/^\d{1,4}$/.test(num)) return; 
 
       document.getElementById('pNumInput').value = num;
       document.getElementById('pNumInput').classList.add('scanning');
@@ -338,7 +340,10 @@
     // ══════════════════════════════
     function doCheck() {
       let pNum = document.getElementById('pNumInput').value.trim();
-      if (!pNum || pNum.length < 4) return;
+      
+      // ★ 修正箇所: 空文字だけ弾き、文字数制限(pNum.length < 4)をなくす
+      if (!pNum) return; 
+      
       let btn = document.getElementById('check-btn');
       btn.disabled = true; btn.innerText = '照会中...';
 
